@@ -9,7 +9,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 ARQ = os.path.join(BASE, "estado.json")
 
 SENHA = "puma2026"     # <<< TROQUE
-PORTA = 8000
+PORTA = int(os.environ.get("PORT", "8000"))
 INTERVALO = 15         # segundos entre consultas ao PagueZy
 
 _lock = threading.Lock()
