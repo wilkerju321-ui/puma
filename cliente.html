@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Taxa de Instalação | Puma Proteção Veicular</title>
+<style>
+  :root{--azul:#0A4C6A;}
+  body{margin:0;padding:24px 0 40px;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;background:#eef2f4;font-family:'Segoe UI',Roboto,sans-serif;color:#222;-webkit-user-select:none;user-select:none;}
+  .card{position:relative;background:#fff;padding:45px 30px 35px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.1);width:90%;max-width:420px;box-sizing:border-box;text-align:center;}
+  .logo{font-size:28px;font-weight:800;color:var(--azul);letter-spacing:1px;text-transform:uppercase;}
+  .sub{font-size:11px;color:#666;letter-spacing:1.5px;margin-top:2px;}
+  .stars{color:#F5C518;font-size:14px;letter-spacing:3px;margin-top:4px;}
+  .div{height:3px;width:50px;background:var(--azul);margin:18px auto 22px;border-radius:2px;}
+  h1{font-size:18px;font-weight:600;margin:0 0 8px;color:#333;}
+  .txt{font-size:14px;color:#777;margin-bottom:24px;line-height:1.5;}
+  .box{background:#f7f9fa;border:1px solid #e3e9ec;border-radius:12px;padding:16px;margin-bottom:16px;}
+  .frame{position:relative;width:210px;height:210px;margin:0 auto 12px;background:#fff;border:1px dashed #cfd8dd;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .frame img{width:100%;height:100%;object-fit:contain;display:none;}
+  .frame.tem img{display:block;}
+  .frame.tem{border-style:solid;border-color:#dbe3e8;}
+  .vazio{font-size:12px;color:#8b9aa3;line-height:1.5;padding:0 10px;}
+  .frame.tem .vazio{display:none;}
+  .exp{position:absolute;inset:0;background:rgba(255,255,255,.95);display:none;flex-direction:column;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#c62828;text-align:center;gap:4px;padding:0 10px;}
+  .exp span{font-weight:500;color:#777;font-size:11px;}
+  .frame.exp .exp{display:flex;}
+  .frame.exp img{filter:blur(3px);opacity:.45;}
+  .valor{font-size:26px;font-weight:800;color:var(--azul);margin:0 0 14px;}
+  .linha{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#66757d;margin-bottom:6px;}
+  .relogio{font-weight:700;color:var(--azul);font-variant-numeric:tabular-nums;}
+  .barra{height:6px;background:#e6ebee;border-radius:6px;overflow:hidden;}
+  .fill{height:100%;width:100%;background:linear-gradient(90deg,#1A8BB5,#0A4C6A);transition:width .25s linear;}
+  .fill.alerta{background:linear-gradient(90deg,#ef8a00,#d95400);}
+  #status{font-size:14px;font-weight:600;color:var(--azul);display:flex;justify-content:center;gap:2px;margin:14px 0 20px;min-height:20px;}
+  .dots::after{content:'';animation:d 1.5s infinite;}
+  @keyframes d{0%{content:'.'}33%{content:'..'}66%{content:'...'}}
+  .btns{display:flex;flex-direction:column;gap:10px;align-items:center;}
+  .copiar{background:var(--azul);color:#fff;border:none;border-radius:8px;padding:14px 24px;font-size:15px;font-weight:600;width:100%;max-width:280px;cursor:pointer;font-family:inherit;}
+  .copiar.ok{background:#2e7d32;}
+  .copiar:disabled{opacity:.45;}
+  .home{background:transparent;color:#7c8a91;border:2px solid #d7dee2;border-radius:8px;padding:12px 24px;font-size:14px;font-weight:600;width:100%;max-width:280px;text-decoration:none;display:inline-block;box-sizing:border-box;}
+  .seg{margin-top:20px;font-size:11px;color:#999;}
+  .pago{display:none;}
+  .pago .ico{width:70px;height:70px;border-radius:50%;background:#e7f6ec;color:#2e7d32;font-size:36px;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
+  .pago h2{font-size:19px;margin:0 0 8px;color:#2e7d32;}
+  .pago p{font-size:14px;color:#777;line-height:1.5;}
+  body.pago .pay{display:none;}
+  body.pago .pago{display:block;}
+  #tmp{position:absolute;left:-9999px;opacity:0;height:1px;width:1px;}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">PUMA</div>
+  <div class="sub">PROTEÇÃO VEICULAR</div>
+  <div class="stars">★★★★★</div>
+  <div class="div"></div>
+
+  <div class="pay">
+    <h1>Taxa de Instalação</h1>
+    <p class="txt">Escaneie o QR Code abaixo para concluir<br>a taxa de instalação do seu serviço.</p>
+    <div class="valor" id="valor" style="display:none"></div>
+
+    <div class="box">
+      <div class="frame" id="frame">
+        <img id="img" alt="QR Code Pix">
+        <div class="vazio">Aguardando QR Code<br><span>O código aparece aqui</span></div>
+        <div class="exp">QR Code expirado<span>Aguarde a atualização</span></div>
+      </div>
+      <div class="linha"><span>Taxa de atualização</span><span class="relogio" id="relogio">--:--</span></div>
+      <div class="barra"><div class="fill" id="fill"></div></div>
+    </div>
+
+    <div id="status"><span id="st">Aguardando pagamento</span><span class="dots"></span></div>
+
+    <div class="btns">
+      <button class="copiar" id="copiar" disabled>Copiar código Pix</button>
+      <a href="https://puma.org.br/" class="home">Voltar para Home</a>
+    </div>
+    <div class="seg">🔒 Pagamento Seguro | Puma Proteção Veicular</div>
+  </div>
+
+  <div class="pago">
+    <div class="ico">✓</div>
+    <h2>Pagamento confirmado!</h2>
+    <p>Recebemos o seu Pix. A instalação já pode ser agendada.</p>
+  </div>
+</div>
+<input id="tmp" readonly>
+
+<script>
+const frame=document.getElementById('frame'), img=document.getElementById('img');
+const relogio=document.getElementById('relogio'), fill=document.getElementById('fill');
+const st=document.getElementById('st'), bt=document.getElementById('copiar'), tmp=document.getElementById('tmp');
+const valorEl=document.getElementById('valor');
+let estado=null, off=0, atualSrc='';
+
+function src(e){ return e.qrcode || e.link || (e.codigo ? 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=8&data='+encodeURIComponent(e.codigo) : ''); }
+
+function pintar(e){
+  estado=e; off=e.agora*1000-Date.now();
+  if(e.status==='pago'){ document.body.classList.add('pago'); return; }
+  document.body.classList.remove('pago');
+
+  if(e.mostrar_valor && e.valor>0){ valorEl.style.display=''; valorEl.textContent='R$ '+(e.valor/100).toFixed(2).replace('.',','); }
+  else valorEl.style.display='none';
+
+  const s=src(e);
+  if(!s){ frame.classList.remove('tem','exp'); img.removeAttribute('src'); atualSrc='';
+    relogio.textContent='--:--'; fill.style.width='100%'; fill.classList.remove('alerta');
+    st.textContent='Aguardando QR Code'; bt.disabled=true; return; }
+  if(s!==atualSrc){ atualSrc=s; frame.classList.add('tem'); frame.classList.remove('exp'); img.src=s; }
+  bt.disabled=false;
+  if(e.status==='expirado' || e.expira_em<=0){ frame.classList.add('exp'); st.textContent='Código expirado'; relogio.textContent='00:00'; fill.style.width='0%'; }
+  else st.textContent='Aguardando pagamento';
+  tique();
+}
+
+function tique(){
+  if(!estado||!estado.expira_em||estado.status==='pago') return;
+  const resta=Math.max(0, estado.expira_em*1000-(Date.now()+off));
+  const total=Math.max(1,(estado.expira_em-estado.agora)*1000);
+  const m=Math.floor(resta/60000), s=Math.floor((resta%60000)/1000);
+  relogio.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  fill.style.width=Math.min(100,(resta/total*100))+'%';
+  fill.classList.toggle('alerta', resta<=60000);
+  if(resta<=0 && estado.status!=='expirado'){ frame.classList.add('exp'); st.textContent='Código expirado'; }
+}
+setInterval(tique,250);
+
+async function buscar(){
+  try{ const r=await fetch('/api/estado',{cache:'no-store'}); pintar(await r.json()); }catch(e){}
+}
+buscar(); setInterval(buscar,3000);
+
+bt.addEventListener('click', async ()=>{
+  const txt = estado && (estado.codigo || estado.link); if(!txt) return;
+  tmp.value=txt;
+  try{ await navigator.clipboard.writeText(txt); }
+  catch(e){ tmp.select(); document.execCommand('copy'); }
+  bt.textContent='Copiado!'; bt.classList.add('ok');
+  setTimeout(()=>{bt.textContent='Copiar código Pix';bt.classList.remove('ok');},2200);
+});
+</script>
+</body>
+</html>

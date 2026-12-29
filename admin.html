@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel | QR Code Puma</title>
+<style>
+  :root{--azul:#0A4C6A;}
+  body{margin:0;padding:26px 16px 60px;background:#eef2f4;font-family:'Segoe UI',Roboto,sans-serif;color:#222;display:flex;justify-content:center;}
+  .wrap{width:100%;max-width:620px;}
+  .card{background:#fff;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.08);padding:24px;box-sizing:border-box;}
+  h1{font-size:17px;margin:0 0 4px;color:var(--azul);}
+  .tag{font-size:11px;color:#8b9aa3;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;}
+  label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#7c8a91;margin:14px 0 5px;}
+  textarea,input{width:100%;box-sizing:border-box;border:1px solid #d7dee2;border-radius:8px;padding:10px;font-size:13px;font-family:inherit;background:#fbfcfd;color:#222;}
+  textarea{min-height:60px;resize:vertical;word-break:break-all;}
+  .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+  button{border:none;border-radius:8px;padding:11px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .prim{background:var(--azul);color:#fff;}
+  .sec{background:#eef2f4;color:#4a5a63;}
+  .per{background:#fdecec;color:#b3261e;}
+  .previa{display:flex;gap:16px;align-items:center;background:#f7f9fa;border:1px solid #e3e9ec;border-radius:10px;padding:12px;margin-top:18px;}
+  .previa .q{width:110px;height:110px;background:#fff;border:1px dashed #cfd8dd;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-size:10px;color:#8b9aa3;text-align:center;}
+  .previa .q img{width:100%;height:100%;object-fit:contain;display:none;}
+  .previa .q.tem img{display:block;} .previa .q.tem{border-style:solid;}
+  .info{font-size:12px;color:#66757d;line-height:1.8;}
+  .info b{color:#222;}
+  .aviso{margin-top:14px;font-size:12px;padding:10px 12px;border-radius:8px;background:#fff7e6;color:#8a6100;display:none;}
+  .aviso.on{display:block;}
+  .ok{margin-top:14px;font-size:12px;padding:10px 12px;border-radius:8px;background:#e7f6ec;color:#2e7d32;display:none;}
+  .ok.on{display:block;}
+  #login{max-width:340px;}
+  .erro{color:#b3261e;font-size:12px;margin-top:10px;display:none;}
+  .erro.on{display:block;}
+  .rodape{margin-top:16px;font-size:11px;color:#98a4aa;text-align:center;}
+  .sw{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:#4a5a63;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card" id="login">
+    <h1>Painel do QR Code</h1>
+    <div class="tag">Acesso restrito</div>
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" autocomplete="current-password">
+    <div class="acoes"><button class="prim" id="entrar">Entrar</button></div>
+    <div class="erro" id="erro">Senha incorreta.</div>
+  </div>
+
+  <div class="card" id="painel" style="display:none">
+    <h1>Gerenciar QR Code</h1>
+    <div class="tag">Cole o link do PagueZy — o QR é puxado sozinho</div>
+
+    <label for="fonte">Link do pagamento (PagueZy)</label>
+    <textarea id="fonte" placeholder="https://paguezy.com/p/..." spellcheck="false"></textarea>
+
+    <div class="acoes">
+      <button class="prim" id="puxar">Puxar QR do link</button>
+      <button class="sec" id="buscar">Reconsultar agora</button>
+      <button class="per" id="expirar">Forçar expiração</button>
+      <button class="sec" id="sair">Sair</button>
+    </div>
+
+    <label class="sw"><input type="checkbox" id="mv" style="width:auto"> Mostrar o valor na página do cliente</label>
+
+    <div class="previa">
+      <div class="q" id="q">Sem QR</div>
+      <div class="info">
+        Status: <b id="st">—</b><br>
+        Expira em: <b id="rel">—</b><br>
+        Valor: <b id="vl">—</b><br>
+        <a href="/" target="_blank">Abrir página do cliente ↗</a>
+      </div>
+    </div>
+
+    <div class="aviso" id="aviso">Pix expirado ou pago. Gere um novo link no PagueZy e cole aqui.</div>
+    <div class="ok" id="ok">QR carregado com sucesso.</div>
+
+    <label for="link">Fallback manual — URL de imagem</label>
+    <textarea id="link" placeholder="https://.../qrcode.png" spellcheck="false"></textarea>
+    <label for="codigo">Fallback manual — código copia e cola</label>
+    <textarea id="codigo" placeholder="00020126..." spellcheck="false"></textarea>
+    <div class="acoes"><button class="sec" id="manual">Usar manual</button></div>
+  </div>
+
+  <div class="rodape">QR Code Puma · uso interno</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let estado=null, off=0, srcAtual='';
+
+function src(e){ return e.qrcode || e.link || (e.codigo ? 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=8&data='+encodeURIComponent(e.codigo) : ''); }
+
+function pintar(e){
+  if(!e.logado){ $('login').style.display=''; $('painel').style.display='none'; return; }
+  $('login').style.display='none'; $('painel').style.display='';
+  if(document.activeElement!==$('fonte')) $('fonte').value=e.fonte||'';
+  if(document.activeElement!==$('link')) $('link').value=e.link||'';
+  if(document.activeElement!==$('codigo')) $('codigo').value=e.codigo||'';
+  $('mv').checked=!!e.mostrar_valor;
+  estado=e; off=e.agora*1000-Date.now();
+
+  $('vl').textContent = e.valor>0 ? 'R$ '+(e.valor/100).toFixed(2).replace('.',',') : '—';
+  const s=src(e), q=$('q');
+  if(!s){ q.classList.remove('tem'); q.innerHTML='Sem QR'; srcAtual=''; $('st').textContent='vazio'; $('rel').textContent='—'; }
+  else {
+    if(s!==srcAtual){ srcAtual=s; q.classList.add('tem'); q.innerHTML='<img alt="">'; q.firstChild.src=s; }
+    $('st').textContent = e.status;
+  }
+  $('aviso').classList.toggle('on', e.status==='expirado' || e.status==='pago');
+}
+
+setInterval(()=>{
+  if(!estado||!estado.expira_em||estado.status==='pago'){ $('rel').textContent='—'; return; }
+  const r=Math.max(0, estado.expira_em*1000-(Date.now()+off));
+  const m=Math.floor(r/60000), s=Math.floor((r%60000)/1000);
+  $('rel').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  if(r<=0){ $('st').textContent='expirado'; $('aviso').classList.add('on'); }
+},250);
+
+async function buscar(){
+  try{ const r=await fetch('/api/estado',{cache:'no-store'}); pintar(await r.json()); }catch(e){}
+}
+buscar(); setInterval(buscar,3000);
+
+async function post(rota, corpo){
+  const r=await fetch(rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo||{})});
+  let d={}; try{ d=await r.json(); }catch(e){}
+  return {ok:r.ok, d};
+}
+
+$('entrar').onclick=async()=>{
+  const r=await post('/api/login',{senha:$('senha').value});
+  if(r.ok){ $('erro').classList.remove('on'); $('senha').value=''; buscar(); } else $('erro').classList.add('on');
+};
+$('senha').addEventListener('keydown',e=>{ if(e.key==='Enter') $('entrar').click(); });
+
+$('puxar').onclick=async()=>{
+  $('ok').classList.remove('on');
+  const r=await post('/api/estado',{fonte:$('fonte').value});
+  if(r.ok){ $('ok').classList.add('on'); setTimeout(()=>$('ok').classList.remove('on'),2500); srcAtual=''; buscar(); }
+  else alert(r.d.erro||'Falha ao puxar o QR');
+};
+$('buscar').onclick=async()=>{ await post('/api/buscar'); srcAtual=''; buscar(); };
+$('expirar').onclick=async()=>{ await post('/api/expirar'); buscar(); };
+$('sair').onclick=async()=>{ await post('/api/logout'); buscar(); };
+$('mv').onchange=async()=>{ await post('/api/mostrar_valor',{mostrar_valor:$('mv').checked}); };
+$('manual').onclick=async()=>{
+  await post('/api/estado',{fonte:'',link:$('link').value,codigo:$('codigo').value});
+  srcAtual=''; buscar();
+};
+</script>
+</body>
+</html>
